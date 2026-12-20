@@ -257,7 +257,7 @@ I built this project with the Code0 VS Code extension, using Claude Code as its 
 
 ### 3. Debugging tests that failed at random
 - **Code0 helped:** suggested that overlapping test runs were clearing the same database.
-- **I verified:** [ran two test runs at once, before and after the fix].
+- **I verified:** ran two test runs at once, before and after the fix.
 - **Outcome:** each test file now uses its own temporary database.
 
 ### 4. Reviewing the code
