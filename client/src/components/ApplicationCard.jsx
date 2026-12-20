@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import StatusBadge from './StatusBadge.jsx';
 import StatusChanger from './StatusChanger.jsx';
 import DateText from './DateText.jsx';
+import DeadlineBadge from './DeadlineBadge.jsx';
 
 // One application in the list.
 export default function ApplicationCard({ application, onChanged, onDeleteRequest }) {
@@ -11,7 +12,7 @@ export default function ApplicationCard({ application, onChanged, onDeleteReques
     <article className="card">
       <div className="card-top">
         <div>
-          <h3 className="card-title">{company}</h3>
+          <h2 className="card-title">{company}</h2>
           <p className="card-role">{role}</p>
         </div>
         <StatusBadge status={status} />
@@ -20,7 +21,10 @@ export default function ApplicationCard({ application, onChanged, onDeleteReques
       <dl className="card-dates">
         <div>
           <dt>Deadline</dt>
-          <dd><DateText value={deadline} /></dd>
+          <dd className="deadline-cell">
+            <DateText value={deadline} />
+            <DeadlineBadge deadline={deadline} status={status} />
+          </dd>
         </div>
         <div>
           <dt>Applied</dt>

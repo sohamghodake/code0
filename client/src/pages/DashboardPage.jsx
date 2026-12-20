@@ -4,6 +4,7 @@ import { getStats } from '../api/applications.js';
 import StatsCards from '../components/StatsCards.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import DateText from '../components/DateText.jsx';
+import DeadlineBadge from '../components/DeadlineBadge.jsx';
 import Loading from '../components/Loading.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
@@ -58,6 +59,7 @@ export default function DashboardPage() {
 
       {!loading && !error && stats && stats.total > 0 && (
         <>
+          <h2 className="visually-hidden">Applications by status</h2>
           <StatsCards stats={stats} />
 
           <h2>Deadlines in the next 7 days</h2>
@@ -74,6 +76,7 @@ export default function DashboardPage() {
                   <div className="deadline-meta">
                     <StatusBadge status={a.status} />
                     <DateText value={a.deadline} />
+                    <DeadlineBadge deadline={a.deadline} status={a.status} />
                   </div>
                 </li>
               ))}

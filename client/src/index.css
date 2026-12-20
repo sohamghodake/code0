@@ -12,6 +12,8 @@
   --warn-bg: #fff4dc;
   --warn-text: #7a5300;
   --radius: 8px;
+  --tap: 44px; /* minimum height for anything you tap or click */
+  --focus: #1a46c4;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -23,6 +25,27 @@ body { margin: 0; }
 h1 { font-size: 1.5rem; margin: 0 0 1rem; }
 h2 { font-size: 1.15rem; margin: 1.5rem 0 0.75rem; }
 a { color: var(--primary); }
+
+/* A clear outline for keyboard users (not shown for mouse clicks). */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+/* <main> receives focus from the skip link; no outline needed there. */
+main:focus { outline: none; }
+
+/* "Skip to main content": hidden until a keyboard user tabs onto it. */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -100px;
+  z-index: 10;
+  padding: 0.5rem 0.9rem;
+  background: var(--surface);
+  border: 2px solid var(--focus);
+  border-radius: var(--radius);
+}
+.skip-link:focus { top: 0.5rem; }
 
 .container {
   max-width: 960px;
@@ -43,7 +66,13 @@ a { color: var(--primary); }
 }
 .brand { font-weight: 700; text-decoration: none; color: var(--text); }
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-.site-nav a { text-decoration: none; color: var(--muted); }
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  text-decoration: none;
+  color: var(--muted);
+}
 .site-nav a.active:not(.button) { color: var(--text); font-weight: 600; }
 
 /* ---------- Buttons ---------- */
@@ -51,7 +80,7 @@ a { color: var(--primary); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: var(--tap);
   padding: 0.4rem 0.9rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -102,7 +131,8 @@ a { color: var(--primary); }
 .field label { font-weight: 600; font-size: 0.9rem; }
 input, select, textarea {
   font: inherit;
-  min-height: 40px;
+  font-size: 1rem; /* 16px or more stops phones from zooming into the field */
+  min-height: var(--tap);
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -165,7 +195,7 @@ textarea { min-height: 120px; resize: vertical; }
   border-radius: var(--radius);
 }
 .deadline-company { font-weight: 600; }
-.deadline-meta { display: flex; align-items: center; gap: 0.75rem; }
+.deadline-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
 
 /* ---------- Applications list ---------- */
 .filters {
@@ -187,9 +217,23 @@ textarea { min-height: 120px; resize: vertical; }
 .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
 .card-title { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
 .card-role { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
-.card-dates { display: flex; gap: 1.5rem; margin: 0; }
+.card-dates { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0; }
 .card-dates dt { font-size: 0.8rem; color: var(--muted); }
 .card-dates dd { margin: 0; }
+.deadline-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+
+/* "Overdue" / "Due in 3 days" labels (text + colour). */
+.deadline-badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.deadline-overdue { background: var(--danger-bg); color: #9b2c2c; border-color: #f5c6c6; }
+.deadline-soon { background: var(--warn-bg); color: var(--warn-text); border-color: #f2dca6; }
 .card-notes { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.95rem; }
 .card-actions {
   display: flex;
@@ -214,7 +258,7 @@ textarea { min-height: 120px; resize: vertical; }
 }
 .dialog::backdrop { background: rgba(20, 24, 32, 0.45); }
 .dialog h2 { margin-top: 0; }
-.dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
 
 /* ---------- Add / edit form ---------- */
 .form {
@@ -267,7 +311,20 @@ input[aria-invalid='true'], select[aria-invalid='true'], textarea[aria-invalid='
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 640px) {
+  .container { padding: 1rem 0.75rem 2.5rem; }
   .filters { grid-template-columns: 1fr; }
   .card-list { grid-template-columns: 1fr; }
+  .form { padding: 1rem; }
   .form-grid { grid-template-columns: 1fr; }
+
+  /* Card actions stack: full-width status menu, then two equal buttons. */
+  .card-actions { flex-direction: column; align-items: stretch; }
+  .status-changer select { width: 100%; }
+  .card-buttons .button { flex: 1; }
+
+  /* Form and dialog buttons share the width, easy to hit with a thumb. */
+  .form-actions .button,
+  .dialog-actions .button { flex: 1; }
+
+  .page-header .button { width: 100%; }
 }

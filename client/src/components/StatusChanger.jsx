@@ -7,11 +7,23 @@ import { NEXT_STATUSES } from '../api/statuses.js';
 export default function StatusChanger({ application, onChanged }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [announcement, setAnnouncement] = useState(''); // read out by screen readers
   const options = NEXT_STATUSES[application.status] || [];
   const selectId = `status-${application._id}`;
 
+  // Kept in both branches below so the announcement survives when the
+  // dropdown disappears (e.g. after moving to Offer).
+  const liveRegion = (
+    <span className="visually-hidden" role="status">{announcement}</span>
+  );
+
   if (options.length === 0) {
-    return <span className="muted small">Final status</span>;
+    return (
+      <div className="status-changer">
+        <span className="muted small">Final status</span>
+        {liveRegion}
+      </div>
+    );
   }
 
   async function handleChange(event) {
@@ -19,8 +31,10 @@ export default function StatusChanger({ application, onChanged }) {
     if (!next) return;
     setSaving(true);
     setError('');
+    setAnnouncement('');
     try {
       const updated = await changeStatus(application._id, next);
+      setAnnouncement(`${application.company} moved to ${updated.status}`);
       onChanged(updated);
     } catch (err) {
       setError(err.message);
@@ -41,6 +55,7 @@ export default function StatusChanger({ application, onChanged }) {
         ))}
       </select>
       {error && <p className="field-error" role="alert">{error}</p>}
+      {liveRegion}
     </div>
   );
 }

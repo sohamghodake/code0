@@ -38,6 +38,14 @@ function validate(values) {
   return errors;
 }
 
+// Fields in the order they appear, so we can focus the first one with an error.
+const FIELD_ORDER = ['company', 'role', 'status', 'deadline', 'appliedDate', 'jobUrl', 'notes'];
+
+function focusFirstError(errors) {
+  const first = FIELD_ORDER.find((name) => errors[name]);
+  if (first) document.getElementById(first)?.focus();
+}
+
 // The error message under a field. Its id links it to the input (aria-describedby).
 function FieldError({ errors, name }) {
   if (!errors[name]) return null;
@@ -69,6 +77,7 @@ export default function ApplicationForm({ mode, application, onSubmit, submitLab
     setErrors(found);
     if (Object.keys(found).length > 0) {
       setFormError('Please fix the highlighted fields.');
+      focusFirstError(found);
       return;
     }
 
@@ -90,6 +99,7 @@ export default function ApplicationForm({ mode, application, onSubmit, submitLab
       setErrors(err.details || {});
       setFormError(err.message);
       setSaving(false);
+      focusFirstError(err.details || {});
     }
   }
 

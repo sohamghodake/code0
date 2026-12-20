@@ -7,16 +7,21 @@ import EditApplicationPage from './pages/EditApplicationPage.jsx';
 export default function App() {
   return (
     <>
+      {/* Lets keyboard users jump past the navigation. Visible only when focused. */}
+      <a href="#main" className="skip-link">Skip to main content</a>
+
       <header className="site-header">
         <Link to="/" className="brand">Internship Tracker</Link>
         <nav className="site-nav" aria-label="Main">
           <NavLink to="/" end>Dashboard</NavLink>
           <NavLink to="/applications" end>Applications</NavLink>
-          <NavLink to="/applications/new" className="button button-primary">+ Add</NavLink>
+          <NavLink to="/applications/new" className="button button-primary" aria-label="Add application">
+            + Add
+          </NavLink>
         </nav>
       </header>
 
-      <main className="container">
+      <main id="main" className="container" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/applications" element={<ApplicationsPage />} />
