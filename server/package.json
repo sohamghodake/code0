@@ -1,0 +1,20 @@
+{
+  "name": "internship-tracker-server",
+  "version": "1.0.0",
+  "description": "API for the Internship Application Tracker",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "echo \"Tests arrive in phase 2\" && exit 0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "mongoose": "^9.13.6"
+  }
+}
