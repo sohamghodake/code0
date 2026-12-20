@@ -4,6 +4,9 @@ import { getStats } from '../api/applications.js';
 import StatsCards from '../components/StatsCards.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import DateText from '../components/DateText.jsx';
+import Loading from '../components/Loading.jsx';
+import EmptyState from '../components/EmptyState.jsx';
+import ErrorMessage from '../components/ErrorMessage.jsx';
 
 export default function DashboardPage() {
   const [stats, setStats] = useState(null);
@@ -37,11 +40,23 @@ export default function DashboardPage() {
         <Link to="/applications" className="button">View all applications</Link>
       </div>
 
-      {loading && <p>Loading your stats…</p>}
+      {loading && <Loading label="Loading your stats…" />}
 
-      {!loading && error && <p role="alert" className="field-error">{error}</p>}
+      {!loading && error && (
+        <ErrorMessage
+          title="Could not load the dashboard"
+          message={error}
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      )}
 
-      {!loading && !error && stats && (
+      {!loading && !error && stats && stats.total === 0 && (
+        <EmptyState title="Nothing tracked yet" message="Add an application to see your stats and deadlines here.">
+          <Link to="/applications/new" className="button button-primary">Add application</Link>
+        </EmptyState>
+      )}
+
+      {!loading && !error && stats && stats.total > 0 && (
         <>
           <StatsCards stats={stats} />
 

@@ -1,26 +1,28 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getApplication, updateApplication } from '../api/applications.js';
 import ApplicationForm from '../components/ApplicationForm.jsx';
+import Loading from '../components/Loading.jsx';
+import ErrorMessage from '../components/ErrorMessage.jsx';
 
 export default function EditApplicationPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [application, setApplication] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null); // the ApiError, so we can check its status
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let ignore = false;
     setLoading(true);
-    setError('');
+    setError(null);
     getApplication(id)
       .then((data) => {
         if (!ignore) setApplication(data);
       })
       .catch((err) => {
-        if (!ignore) setError(err.message);
+        if (!ignore) setError(err);
       })
       .finally(() => {
         if (!ignore) setLoading(false);
@@ -41,9 +43,18 @@ export default function EditApplicationPage() {
         <h1>Edit application</h1>
       </div>
 
-      {loading && <p>Loading application…</p>}
+      {loading && <Loading label="Loading application…" />}
 
-      {!loading && error && <p role="alert" className="field-error">{error}</p>}
+      {!loading && error && (
+        // 400 (bad id) and 404 (deleted) won't fix themselves, so no retry for those.
+        <ErrorMessage
+          title={error.status === 404 ? 'Application not found' : 'Could not load the application'}
+          message={error.message}
+          onRetry={error.status === 404 || error.status === 400 ? undefined : () => setReloadKey((k) => k + 1)}
+        >
+          <Link to="/applications" className="button">Back to applications</Link>
+        </ErrorMessage>
+      )}
 
       {!loading && !error && application && (
         // key makes the form start fresh if a different application loads

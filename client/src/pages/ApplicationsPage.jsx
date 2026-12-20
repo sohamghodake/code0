@@ -4,6 +4,9 @@ import { deleteApplication, listApplications } from '../api/applications.js';
 import { STATUSES } from '../api/statuses.js';
 import ApplicationCard from '../components/ApplicationCard.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import Loading from '../components/Loading.jsx';
+import EmptyState from '../components/EmptyState.jsx';
+import ErrorMessage from '../components/ErrorMessage.jsx';
 
 export default function ApplicationsPage() {
   // Search, filter and sort live in the URL (?search=&status=&sort=),
@@ -125,14 +128,35 @@ export default function ApplicationsPage() {
         </div>
       </form>
 
-      {loading && <p>Loading applications…</p>}
+      {loading && <Loading label="Loading applications…" />}
 
       {!loading && error && (
-        <p role="alert" className="field-error">{error}</p>
+        <ErrorMessage
+          title="Could not load applications"
+          message={error}
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
       )}
 
       {!loading && !error && applications.length === 0 && (
-        <p>{filtersActive ? 'No applications match your search.' : 'No applications yet.'}</p>
+        filtersActive ? (
+          <EmptyState title="No matches" message="No applications match your search or filter.">
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                setSearchInput('');
+                setSearchParams({}, { replace: true });
+              }}
+            >
+              Clear search and filter
+            </button>
+          </EmptyState>
+        ) : (
+          <EmptyState title="No applications yet" message="Add the first internship you are interested in.">
+            <Link to="/applications/new" className="button button-primary">Add application</Link>
+          </EmptyState>
+        )
       )}
 
       {!loading && !error && applications.length > 0 && (

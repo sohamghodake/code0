@@ -239,6 +239,32 @@ input[aria-invalid='true'], select[aria-invalid='true'], textarea[aria-invalid='
 }
 .form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
 
+/* ---------- Loading / empty / error states ---------- */
+.state {
+  padding: 2rem 1rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+.state h2 { margin-top: 0; }
+.state-loading { display: flex; justify-content: center; align-items: center; gap: 0.6rem; border-style: solid; }
+.state-error { border: 1px solid #f5c6c6; background: var(--danger-bg); }
+.state-error h2 { color: var(--danger); }
+.state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2.4s; }
+}
+
 /* ---------- Narrow screens ---------- */
 @media (max-width: 640px) {
   .filters { grid-template-columns: 1fr; }
