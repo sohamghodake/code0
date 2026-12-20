@@ -183,6 +183,38 @@ describe('list query parameters', () => {
     const res = await request(app).get(`${API}?status=Saved&status=Applied`);
     expect(res.status).toBe(400);
   });
+
+  test('a repeated search parameter gives 400', async () => {
+    const res = await request(app).get(`${API}?search=a&search=b`);
+    expect(res.status).toBe(400);
+    expectErrorShape(res.body);
+  });
+
+  test('a repeated sort parameter gives 400', async () => {
+    const res = await request(app).get(`${API}?sort=deadline&sort=-deadline`);
+    expect(res.status).toBe(400);
+    expect(res.body.error.details.sort).toBeDefined();
+  });
+});
+
+describe('appliedDate sent as null', () => {
+  // The form sends null for an empty date, so this is the real-world case.
+  test('POST as Applied with appliedDate null fills in today', async () => {
+    const res = await createViaApi({ status: 'Applied', appliedDate: null });
+    expect(res.status).toBe(201);
+    expect(res.body.appliedDate).toBe(startOfTodayUTC().toISOString());
+  });
+});
+
+describe('a request body that is too large', () => {
+  test('gives 413 in the standard shape, not 500', async () => {
+    const res = await request(app)
+      .post(API)
+      .set('Content-Type', 'application/json')
+      .send(JSON.stringify({ company: 'Acme', role: 'Intern', notes: 'x'.repeat(200 * 1024) }));
+    expect(res.status).toBe(413);
+    expectErrorShape(res.body);
+  });
 });
 
 describe('malformed JSON', () => {

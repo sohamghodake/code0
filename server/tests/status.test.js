@@ -77,6 +77,38 @@ describe('refused changes', () => {
   });
 });
 
+describe('two changes at the same time', () => {
+  // Two tabs both showing an Interview application: one moves it to Offer,
+  // the other to Rejected. Only one may win; the other must get 409,
+  // otherwise a "final" Offer could be overwritten.
+  test('only one of two simultaneous changes from Interview succeeds', async () => {
+    const appDoc = await insertDirect({ status: 'Interview' });
+
+    const [a, b] = await Promise.all([
+      patchStatus(appDoc.id, 'Offer'),
+      patchStatus(appDoc.id, 'Rejected'),
+    ]);
+
+    const codes = [a.status, b.status].sort();
+    expect(codes).toEqual([200, 409]);
+
+    const winner = a.status === 200 ? a.body.status : b.body.status;
+    const after = await request(app).get(`${API}/${appDoc.id}`);
+    expect(after.body.status).toBe(winner);
+  });
+
+  test('ten simultaneous identical changes: exactly one succeeds', async () => {
+    const appDoc = await insertDirect({ status: 'Saved' });
+    const results = await Promise.all(
+      Array.from({ length: 10 }, () => patchStatus(appDoc.id, 'Applied'))
+    );
+    const ok = results.filter((r) => r.status === 200);
+    const conflicts = results.filter((r) => r.status === 409);
+    expect(ok).toHaveLength(1);
+    expect(conflicts).toHaveLength(9);
+  });
+});
+
 describe('bad status requests', () => {
   test('a missing status gives 400', async () => {
     const appDoc = await insertDirect();

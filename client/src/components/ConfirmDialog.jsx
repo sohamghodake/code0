@@ -27,6 +27,13 @@ export default function ConfirmDialog({
     if (!busy) onCancel();
   }
 
+  // Some browsers still close the dialog on a second Escape, even after
+  // preventDefault. If it closed while the parent thinks it is open, tell the
+  // parent, so the next "open" really opens it again.
+  function handleClose() {
+    if (open) onCancel();
+  }
+
   return (
     <dialog
       ref={dialogRef}
@@ -34,6 +41,7 @@ export default function ConfirmDialog({
       aria-labelledby="confirm-title"
       aria-describedby="confirm-message"
       onCancel={handleCancel}
+      onClose={handleClose}
     >
       <h2 id="confirm-title">{title}</h2>
       <p id="confirm-message">{message}</p>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { deleteApplication, listApplications } from '../api/applications.js';
 import { STATUSES } from '../api/statuses.js';
@@ -25,6 +25,17 @@ export default function ApplicationsPage() {
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+
+  // One live region for the whole page, so screen readers hear about status
+  // changes and deletes even when the card itself changes or disappears.
+  const [announcement, setAnnouncement] = useState('');
+  const headingRef = useRef(null);
+
+  // Keep the search box in step with the URL, e.g. after clicking
+  // "Applications" in the menu or using the browser's back button.
+  useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
 
   function updateParam(key, value) {
     setSearchParams(
@@ -68,7 +79,17 @@ export default function ApplicationsPage() {
   }, [search, status, sort, reloadKey]);
 
   function handleChanged(updated) {
-    setApplications((list) => list.map((a) => (a._id === updated._id ? updated : a)));
+    setApplications((list) =>
+      list
+        .map((a) => (a._id === updated._id ? updated : a))
+        // With a status filter on, a card that moved to another status no longer belongs here.
+        .filter((a) => !status || a.status === status)
+    );
+    const leftView = status && updated.status !== status;
+    setAnnouncement(
+      `${updated.company} moved to ${updated.status}` +
+        (leftView ? `. It is no longer shown under ${status}.` : '.')
+    );
   }
 
   function openDelete(application) {
@@ -82,7 +103,11 @@ export default function ApplicationsPage() {
     try {
       await deleteApplication(toDelete._id);
       setApplications((list) => list.filter((a) => a._id !== toDelete._id));
+      setAnnouncement(`${toDelete.company} deleted.`);
       setToDelete(null);
+      // The Delete button that opened the dialog is gone, so move focus
+      // somewhere sensible instead of letting it fall to the page body.
+      headingRef.current?.focus();
     } catch (err) {
       setDeleteError(err.message);
     } finally {
@@ -95,8 +120,10 @@ export default function ApplicationsPage() {
   return (
     <section>
       <div className="page-header">
-        <h1>Applications</h1>
+        <h1 ref={headingRef} tabIndex={-1}>Applications</h1>
       </div>
+
+      <p className="visually-hidden" role="status">{announcement}</p>
 
       <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
         <div className="field">

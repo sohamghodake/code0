@@ -263,6 +263,26 @@ describe('stats', () => {
   });
 });
 
+describe('unexpected errors', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  test('give 500 with a generic message, and are logged on the server', async () => {
+    const { Application } = require('../models/Application');
+    // Pretend the database failed, with a message that must NOT reach the client.
+    jest.spyOn(Application, 'find').mockImplementationOnce(() => {
+      throw new Error('connection to db-host.internal:27017 lost');
+    });
+    const logSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    const res = await request(app).get(API);
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: { message: 'Something went wrong on the server' } });
+    expect(JSON.stringify(res.body)).not.toContain('db-host');
+    expect(logSpy).toHaveBeenCalled();
+  });
+});
+
 describe('unknown routes', () => {
   test('return 404 in the standard error shape', async () => {
     const res = await request(app).get('/api/nope');

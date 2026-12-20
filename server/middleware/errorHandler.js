@@ -43,6 +43,12 @@ function errorHandler(err, req, res, next) {
     return sendError(res, 400, 'Request body is not valid JSON');
   }
 
+  // Other request problems Express reports itself, e.g. a body that is too
+  // large (413). "expose" means the message is safe to show the client.
+  if (err.expose && err.status >= 400 && err.status < 500) {
+    return sendError(res, err.status, err.message);
+  }
+
   // Anything else is unexpected: log it for us, keep the reply generic.
   console.error(err);
   return sendError(res, 500, 'Something went wrong on the server');

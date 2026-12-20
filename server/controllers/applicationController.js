@@ -172,14 +172,32 @@ async function updateStatus(req, res) {
     throw new HttpError(409, `Cannot change status from ${app.status} to ${status}. ${hint}.`);
   }
 
-  app.status = status;
+  const changes = { status };
   // Moving to Applied without a date: fill in today, never overwrite.
   if (status === 'Applied' && !app.appliedDate) {
-    app.appliedDate = startOfTodayUTC();
+    changes.appliedDate = startOfTodayUTC();
   }
 
-  await app.save();
-  res.json(app);
+  // Save only if the status is still the one we just checked. If another
+  // request changed it in the meantime (e.g. a second tab), nothing matches
+  // and we answer 409 instead of overwriting their change.
+  const updated = await Application.findOneAndUpdate(
+    { _id: app._id, status: app.status },
+    { $set: changes },
+    { returnDocument: 'after', runValidators: true }
+  );
+
+  if (!updated) {
+    const current = await Application.findById(app._id);
+    if (!current) throw new HttpError(404, 'Application not found');
+    throw new HttpError(
+      409,
+      `Cannot change status from ${current.status} to ${status}. ` +
+        'It was changed by another request; reload and try again.'
+    );
+  }
+
+  res.json(updated);
 }
 
 module.exports = {
