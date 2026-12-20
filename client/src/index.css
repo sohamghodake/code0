@@ -1,117 +1,125 @@
-/* ---------- Base ---------- */
+/* =====================================================================
+   Internship Tracker styles
+   A calm, Apple-inspired look: light grey page, white rounded cards,
+   soft shadows, one blue accent. Everything you might tweak lives in the
+   variables just below.
+   ===================================================================== */
+
+/* ---------- Design tokens (change the look here) ---------- */
 :root {
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --text: #1f2430;
-  --muted: #5d6575;
-  --border: #dde1e7;
-  --primary: #2f5bd3;
-  --primary-dark: #2248ad;
-  --danger: #c23b3b;
-  --danger-bg: #fdecec;
-  --warn-bg: #fff4dc;
-  --warn-text: #7a5300;
-  --radius: 8px;
-  --tap: 44px; /* minimum height for anything you tap or click */
-  --focus: #1a46c4;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: var(--text);
-  background: var(--bg);
-  line-height: 1.5;
+  /* Colours */
+  --page: #f5f5f7;          /* light grey page */
+  --surface: #ffffff;       /* cards, dialog, inputs */
+  --text: #1d1d1f;          /* near-black text */
+  --text-secondary: #6e6e73; /* labels and hints (4.7:1 on the page grey) */
+  --hairline: #e5e5ea;      /* thin dividers between things */
+  --input-border: #86868b;  /* dark enough (3:1) to see where a field is */
+  --accent: #0071e3;        /* the one blue */
+  --accent-hover: #0062c4;  /* darker, so white text keeps its contrast */
+  --accent-pressed: #0058b0;
+  --danger: #d70015;
+  --danger-soft: #fdecec;
+
+  /* Status pill colours: a soft background with a darker text of the same hue */
+  --saved-bg: #f0f0f3;      --saved-text: #48484a;
+  --applied-bg: #e8f1fd;    --applied-text: #0058b0;
+  --assessment-bg: #f3ecfc; --assessment-text: #6b2fb3;
+  --interview-bg: #fff3dc;  --interview-text: #8a5300;
+  --offer-bg: #e6f6ea;      --offer-text: #1d6b34;
+  --rejected-bg: #fdecec;   --rejected-text: #b42318;
+
+  /* Spacing scale (4px steps at first, then bigger) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Corner radius */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Soft shadows */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 28px rgba(0, 0, 0, 0.1);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.18);
+
+  /* Type */
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Motion (all between 150 and 300ms) */
+  --fast: 150ms;
+  --medium: 200ms;
+  --slow: 300ms;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  /* Accessibility */
+  --tap: 44px;              /* minimum height for anything you tap or click */
+  --focus-ring: 3px solid var(--accent);
 }
 
+/* ---------- Base ---------- */
 * { box-sizing: border-box; }
-body { margin: 0; }
-h1 { font-size: 1.5rem; margin: 0 0 1rem; }
-h2 { font-size: 1.15rem; margin: 1.5rem 0 0.75rem; }
-a { color: var(--primary); }
 
-/* A clear outline for keyboard users (not shown for mouse clicks). */
+html {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--page);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body { margin: 0; }
+
+/* Big, bold, slightly tight headings */
+h1 {
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0 0 var(--space-5);
+}
+h2 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: var(--space-7) 0 var(--space-4);
+}
+a { color: var(--accent); }
+
+.container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-5) var(--space-8);
+}
+
+/* ---------- Keyboard focus and skip link ---------- */
+/* A clear blue ring for keyboard users (not shown for mouse clicks). */
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
-/* <main> receives focus from the skip link; no outline needed there. */
-main:focus { outline: none; }
+/* <main> and headings receive focus from code; no ring needed there. */
+main:focus,
+h1:focus { outline: none; }
 
 /* "Skip to main content": hidden until a keyboard user tabs onto it. */
 .skip-link {
   position: absolute;
-  left: 0.5rem;
+  left: var(--space-3);
   top: -100px;
-  z-index: 10;
-  padding: 0.5rem 0.9rem;
+  z-index: 20;
+  padding: var(--space-2) var(--space-4);
   background: var(--surface);
-  border: 2px solid var(--focus);
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
 }
-.skip-link:focus { top: 0.5rem; }
-
-.container {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 1.25rem 1rem 3rem;
-}
-
-/* ---------- Header ---------- */
-.site-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-.brand { font-weight: 700; text-decoration: none; color: var(--text); }
-.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-.site-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  text-decoration: none;
-  color: var(--muted);
-}
-.site-nav a.active:not(.button) { color: var(--text); font-weight: 600; }
-
-/* ---------- Buttons ---------- */
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--tap);
-  padding: 0.4rem 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-.button:hover { border-color: #b9c0cc; }
-.button:disabled { opacity: 0.6; cursor: not-allowed; }
-.button-primary,
-.site-nav a.button-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-.button-primary:hover { background: var(--primary-dark); }
-.button-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-
-/* ---------- Page header row ---------- */
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-.page-header h1 { margin: 0; }
-
-/* ---------- Small helpers ---------- */
-.muted { color: var(--muted); }
-.small { font-size: 0.875rem; }
-.field-error { color: var(--danger); font-size: 0.875rem; margin: 0.25rem 0 0; }
+.skip-link:focus { top: var(--space-3); }
 
 /* Hidden on screen but read by screen readers. */
 .visually-hidden {
@@ -126,38 +134,187 @@ main:focus { outline: none; }
   border: 0;
 }
 
-/* ---------- Form fields ---------- */
-.field { display: flex; flex-direction: column; gap: 0.25rem; }
-.field label { font-weight: 600; font-size: 0.9rem; }
-input, select, textarea {
-  font: inherit;
-  font-size: 1rem; /* 16px or more stops phones from zooming into the field */
+/* ---------- Navigation bar (sticky, frosted glass) ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-5);
+  background: var(--surface); /* solid fallback when blur isn't supported */
+  border-bottom: 1px solid var(--hairline);
+}
+/* Browsers that can blur get the see-through version. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header {
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-5);
+}
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
   min-height: var(--tap);
-  padding: 0.4rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition: color var(--fast) var(--ease);
+}
+.site-nav a:hover { color: var(--text); }
+.site-nav a.active:not(.button) { color: var(--text); font-weight: 600; }
+
+/* ---------- Buttons (pills that shrink a little when pressed) ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
   background: var(--surface);
   color: var(--text);
-  width: 100%;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--fast) var(--ease),
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
 }
-textarea { min-height: 120px; resize: vertical; }
+.button:hover { border-color: #c7c7cc; }
+.button:active { transform: scale(0.97); }
+.button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-/* ---------- Status badges (text + colour) ---------- */
-.badge {
+/* Blue main action. (".site-nav a" rule would otherwise grey its text.) */
+.button-primary,
+.site-nav a.button-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.button-primary:hover,
+.site-nav a.button-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+.button-primary:active { background: var(--accent-pressed); }
+
+/* Red, for delete only. */
+.button-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.button-danger:hover { background: #b80012; border-color: #b80012; }
+
+/* ---------- Page title row ---------- */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.page-header h1 { margin: 0; }
+
+/* ---------- Small text helpers ---------- */
+.muted { color: var(--text-secondary); }
+.small { font-size: 0.875rem; }
+.field-error { color: var(--danger); font-size: 0.875rem; margin: var(--space-1) 0 0; }
+
+/* ---------- Form fields ---------- */
+.field { display: flex; flex-direction: column; gap: var(--space-2); }
+.field label,
+.field-label { font-weight: 600; font-size: 0.875rem; }
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: 1rem; /* 16px or more stops phones zooming into the field */
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+/* Soft blue glow on top of the focus ring while typing. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+}
+textarea { min-height: 140px; resize: vertical; }
+
+input[aria-invalid='true'],
+select[aria-invalid='true'],
+textarea[aria-invalid='true'] { border-color: var(--danger); }
+
+/* ---------- Pill badges (status and deadline) ---------- */
+/* Text plus colour, so colour is never the only signal. */
+.badge,
+.deadline-badge {
   display: inline-block;
-  padding: 0.1rem 0.55rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
-  border: 1px solid transparent;
 }
-.badge-saved      { background: #eef0f3; color: #3c4350; border-color: #d5d9e0; }
-.badge-applied    { background: #e6efff; color: #1f4bb5; border-color: #c4d6fb; }
-.badge-assessment { background: #f1e9ff; color: #5b2fb0; border-color: #dccbfa; }
-.badge-interview  { background: #fff4dc; color: #7a5300; border-color: #f2dca6; }
-.badge-offer      { background: #e3f6e8; color: #19663a; border-color: #b9e3c5; }
-.badge-rejected   { background: #fdecec; color: #9b2c2c; border-color: #f5c6c6; }
+.badge-saved      { background: var(--saved-bg);      color: var(--saved-text); }
+.badge-applied    { background: var(--applied-bg);    color: var(--applied-text); }
+.badge-assessment { background: var(--assessment-bg); color: var(--assessment-text); }
+.badge-interview  { background: var(--interview-bg);  color: var(--interview-text); }
+.badge-offer      { background: var(--offer-bg);      color: var(--offer-text); }
+.badge-rejected   { background: var(--rejected-bg);   color: var(--rejected-text); }
+
+.deadline-overdue { background: var(--rejected-bg);  color: var(--rejected-text); }
+.deadline-soon    { background: var(--interview-bg); color: var(--interview-text); }
+
+/* ---------- Cards (shared look: white, rounded, soft shadow) ---------- */
+.card,
+.stat-card a,
+.deadline-item,
+.form,
+.state,
+.dialog {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* Cards you can see in lists lift a little on hover. */
+.card,
+.stat-card a,
+.deadline-item {
+  transition: transform var(--medium) var(--ease), box-shadow var(--medium) var(--ease);
+}
+.card:hover,
+.stat-card a:hover,
+.deadline-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
 
 /* ---------- Dashboard ---------- */
 .stats-grid {
@@ -165,157 +322,240 @@ textarea { min-height: 120px; resize: vertical; }
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-4);
 }
 .stat-card a {
   display: flex;
   flex-direction: column;
-  padding: 0.9rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  text-decoration: none;
+  gap: var(--space-1);
+  padding: var(--space-5);
   color: var(--text);
+  text-decoration: none;
 }
-.stat-card a:hover { border-color: var(--primary); }
-.stat-number { font-size: 1.75rem; font-weight: 700; line-height: 1.1; }
-.stat-label { color: var(--muted); font-size: 0.9rem; }
+/* The big number */
+.stat-number {
+  font-size: 2.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+/* A small dot in the status colour next to each label */
+.stat-card:not(.stat-total) .stat-label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.stat-saved .stat-label::before      { color: var(--saved-text); }
+.stat-applied .stat-label::before    { color: var(--applied-text); }
+.stat-assessment .stat-label::before { color: var(--assessment-text); }
+.stat-interview .stat-label::before  { color: var(--interview-text); }
+.stat-offer .stat-label::before      { color: var(--offer-text); }
+.stat-rejected .stat-label::before   { color: var(--rejected-text); }
 
-.deadline-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+/* Upcoming deadlines */
+.deadline-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
 .deadline-item {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
 }
-.deadline-company { font-weight: 600; }
-.deadline-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.deadline-company { font-weight: 600; color: var(--text); text-decoration: none; }
+.deadline-company:hover { color: var(--accent); }
+.deadline-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 
 /* ---------- Applications list ---------- */
 .filters {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
 }
-.card-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.75rem; }
+.card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-5);
+}
 .card {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  gap: var(--space-3);
+  padding: var(--space-5);
 }
-.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
-.card-title { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
-.card-role { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
-.card-dates { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0; }
-.card-dates dt { font-size: 0.8rem; color: var(--muted); }
-.card-dates dd { margin: 0; }
-.deadline-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-
-/* "Overdue" / "Due in 3 days" labels (text + colour). */
-.deadline-badge {
-  display: inline-block;
-  padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+.card-title {
+  margin: 0;
+  font-size: 1.1875rem;
   font-weight: 600;
-  white-space: nowrap;
-  border: 1px solid transparent;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
-.deadline-overdue { background: var(--danger-bg); color: #9b2c2c; border-color: #f5c6c6; }
-.deadline-soon { background: var(--warn-bg); color: var(--warn-text); border-color: #f2dca6; }
-.card-notes { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.95rem; }
+.card-role { margin: 2px 0 0; color: var(--text-secondary); overflow-wrap: anywhere; }
+.card-dates { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; }
+.card-dates dt { font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); }
+.card-dates dd { margin: 0; }
+.deadline-cell { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.card-notes { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9375rem; color: #424245; }
 .card-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 0.5rem;
+  align-items: center;
+  gap: var(--space-3);
   margin-top: auto;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--hairline);
 }
-.card-buttons { display: flex; gap: 0.5rem; }
-.status-changer select { width: auto; }
-
-/* ---------- Dialog ---------- */
-.dialog {
-  border: none;
-  border-radius: var(--radius);
-  padding: 1.25rem;
-  width: min(420px, calc(100vw - 2rem));
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-}
-.dialog::backdrop { background: rgba(20, 24, 32, 0.45); }
-.dialog h2 { margin-top: 0; }
-.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+.card-buttons { display: flex; gap: var(--space-2); }
+.card-buttons .button { padding: 0 var(--space-4); }
+.status-changer select { width: auto; border-radius: var(--radius-pill); }
 
 /* ---------- Add / edit form ---------- */
-.form {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-}
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form { padding: var(--space-6); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
 .field-wide { grid-column: 1 / -1; }
-.field-label { font-weight: 600; font-size: 0.9rem; }
 .field-hint { margin: 0; text-align: right; }
-input[aria-invalid='true'], select[aria-invalid='true'], textarea[aria-invalid='true'] {
-  border-color: var(--danger);
-}
 .form-error {
-  margin: 0 0 1rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: var(--radius);
-  background: var(--danger-bg);
-  color: var(--danger);
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--rejected-text);
+  font-weight: 500;
 }
-.form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
+.form-actions { display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-6); }
 
 /* ---------- Loading / empty / error states ---------- */
 .state {
-  padding: 2rem 1rem;
+  padding: var(--space-7) var(--space-5);
   text-align: center;
-  background: var(--surface);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
 }
 .state h2 { margin-top: 0; }
-.state-loading { display: flex; justify-content: center; align-items: center; gap: 0.6rem; border-style: solid; }
-.state-error { border: 1px solid #f5c6c6; background: var(--danger-bg); }
-.state-error h2 { color: var(--danger); }
-.state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.state p { color: var(--text-secondary); }
+.state-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+}
+.state-error { background: var(--danger-soft); box-shadow: none; }
+.state-error h2,
+.state-error p { color: var(--rejected-text); }
+.state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+
+/* Loading spinner: a ring with one blue edge, turning. */
 .spinner {
-  width: 18px;
-  height: 18px;
-  border: 3px solid var(--border);
-  border-top-color: var(--primary);
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--hairline);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Delete dialog ---------- */
+.dialog {
+  border: none;
+  padding: var(--space-6);
+  width: min(440px, calc(100vw - 2 * var(--space-4)));
+  box-shadow: var(--shadow-dialog);
+  color: var(--text);
+}
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.dialog h2 { margin: 0 0 var(--space-2); }
+.dialog p { color: var(--text-secondary); }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-5); }
+
+/* ---------- Animations (150–300ms only) ---------- */
+/* 1. Cards fade and slide up when they appear. "backwards" means the
+      animation stops holding the card once it ends, so the hover lift works. */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.card,
+.stat-card,
+.deadline-item {
+  animation: fade-up var(--slow) var(--ease) backwards;
+}
+/* Slight stagger: each of the first 8 starts 40ms after the one before. */
+:is(.card, .stat-card, .deadline-item):nth-child(2) { animation-delay: 40ms; }
+:is(.card, .stat-card, .deadline-item):nth-child(3) { animation-delay: 80ms; }
+:is(.card, .stat-card, .deadline-item):nth-child(4) { animation-delay: 120ms; }
+:is(.card, .stat-card, .deadline-item):nth-child(5) { animation-delay: 160ms; }
+:is(.card, .stat-card, .deadline-item):nth-child(6) { animation-delay: 200ms; }
+:is(.card, .stat-card, .deadline-item):nth-child(7) { animation-delay: 240ms; }
+:is(.card, .stat-card, .deadline-item):nth-child(n + 8) { animation-delay: 280ms; }
+
+/* 2. The delete dialog fades and scales in, its backdrop fades in. */
+@keyframes dialog-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.dialog[open] { animation: dialog-in var(--medium) var(--ease); }
+.dialog[open]::backdrop { animation: backdrop-in var(--medium) var(--ease); }
+
+/* (Hover lift and button press are the transitions set on those elements above.) */
+
+/* ---------- Reduced motion: switch every animation off ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .spinner { animation-duration: 2.4s; }
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+  .card:hover,
+  .stat-card a:hover,
+  .deadline-item:hover,
+  .button:active {
+    transform: none;
+  }
+  /* The spinner stays as a still ring; the "Loading…" text says what's happening. */
 }
 
-/* ---------- Narrow screens ---------- */
+/* ---------- Phones (640px and narrower) ---------- */
 @media (max-width: 640px) {
-  .container { padding: 1rem 0.75rem 2.5rem; }
-  .filters { grid-template-columns: 1fr; }
-  .card-list { grid-template-columns: 1fr; }
-  .form { padding: 1rem; }
-  .form-grid { grid-template-columns: 1fr; }
+  h1 { font-size: 1.75rem; margin-bottom: var(--space-4); }
+  h2 { margin-top: var(--space-6); }
+  .container { padding: var(--space-5) var(--space-4) var(--space-7); }
+  .site-header { padding: var(--space-1) var(--space-4); }
+  .site-nav { gap: var(--space-1) var(--space-4); }
+  .page-header { margin-bottom: var(--space-5); }
+
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+  .stat-card a { padding: var(--space-4); }
+  .stat-number { font-size: 2.25rem; }
+
+  .filters { grid-template-columns: 1fr; gap: var(--space-3); }
+  .card-list { grid-template-columns: 1fr; gap: var(--space-4); }
+  .card { padding: var(--space-4); }
+  .form { padding: var(--space-5) var(--space-4); }
+  .form-grid { grid-template-columns: 1fr; gap: var(--space-4); }
 
   /* Card actions stack: full-width status menu, then two equal buttons. */
   .card-actions { flex-direction: column; align-items: stretch; }
@@ -325,6 +565,7 @@ input[aria-invalid='true'], select[aria-invalid='true'], textarea[aria-invalid='
   /* Form and dialog buttons share the width, easy to hit with a thumb. */
   .form-actions .button,
   .dialog-actions .button { flex: 1; }
+  .dialog { padding: var(--space-5); }
 
   .page-header .button { width: 100%; }
 }
