@@ -2,9 +2,12 @@
 
 A small MERN app that helps students track internship applications, their stage and their deadlines in one place.
 
+**The problem:** students apply to many internships at once, and deadlines, stages and notes end up scattered across emails and chats. This app keeps them in one place and shows what is due next.
+
 ## Features
 
 - **Dashboard:** counts per status, plus the deadlines due today or within the next 7 days.
+- **Light and dark mode:** follows the system setting at first, then remembers the student's choice.
 - **Applications list:** search by company or role, filter by status, sort by deadline. Search, filter and sort are kept in the URL, so a view can be bookmarked.
 - **Add and edit:** one form for both, checked in the browser and again on the server, with error messages under each field.
 - **Status changes that follow the rules:** each card offers only the statuses it may move to next, and the server refuses anything else.
@@ -78,6 +81,9 @@ If something goes wrong, `errorHandler` turns it into JSON.
 **Separate test databases.** The tests use the host and credentials from `MONGODB_URI_TEST`, but each test file creates its own temporary database. The name is the database name from that URI plus a random suffix, for example `internship-tracker-test_3fa9c1`, always under 38 characters. Collections are emptied before every test, and the temporary database is dropped when the file finishes. So overlapping test runs never share or wipe each other's data, and the database named in the URI is never touched. `tests/setup.js` refuses to run if `MONGODB_URI_TEST` is missing or is the same as `MONGODB_URI`.
 
 ## Getting started
+
+git clone https://github.com/sohamghodake/code0
+cd frigga
 
 ### Prerequisites
 
@@ -236,3 +242,30 @@ stateDiagram-v2
 - **Development setup only.** The client reaches the API through the Vite proxy. There is no deployment setup.
 
 ## AI development experience
+
+I built this project with the Code0 VS Code extension, using Claude Code as its AI provider. Code0 wrote most of the code from my spec, one phase at a time. I also used Claude separately to help plan the work, review Code0's output and draft documentation.
+
+### 1. Planning the application
+- **Code0 helped:** asked about unclear rules, then wrote a four-phase plan.
+- **I verified:** the plan against my spec. I corrected the environment variable names and a rule that would have hidden deadlines due today.
+- **Outcome:** status changes go through one endpoint, so the rules are checked in one place.
+
+### 2. Building the API and fixing vulnerable packages
+- **Code0 helped:** built the backend and reported 4 vulnerabilities.
+- **I verified:** tested the endpoints with curl and ran `npm audit` to find the source.
+- **Outcome:** upgraded to Mongoose 9 and replaced nodemon with Node's watch mode.
+
+### 3. Debugging tests that failed at random
+- **Code0 helped:** suggested that overlapping test runs were clearing the same database.
+- **I verified:** [ran two test runs at once, before and after the fix].
+- **Outcome:** each test file now uses its own temporary database.
+
+### 4. Reviewing the code
+- **Code0 helped:** its review found that two simultaneous status changes could both succeed. It wrote a failing test, then fixed it.
+- **I verified:** read the fix and ran all 130 tests.
+- **Outcome:** the second request now gets a 409.
+
+### 5. Building the interface
+- **Code0 helped:** built the React pages and dark mode, and warned that one colour would make button text hard to read.
+- **I verified:** tested adding, editing, moving and deleting in the browser, in both themes.
+- **Outcome:** a readable, responsive interface using plain CSS.
