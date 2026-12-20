@@ -11,7 +11,7 @@
   --page: #f5f5f7;          /* light grey page */
   --surface: #ffffff;       /* cards, dialog, inputs */
   --text: #1d1d1f;          /* near-black text */
-  --text-secondary: #6e6e73; /* labels and hints (4.7:1 on the page grey) */
+  --text-secondary: #636366; /* labels and hints (4.8:1 even over the blue glow) */
   --hairline: #e5e5ea;      /* thin dividers between things */
   --input-border: #86868b;  /* dark enough (3:1) to see where a field is */
   --accent: #0071e3;        /* the one blue: links, focus ring, blue text */
@@ -29,6 +29,8 @@
   --focus-glow: rgba(0, 113, 227, 0.15); /* soft halo around a focused field */
   --backdrop: rgba(0, 0, 0, 0.3);        /* dims the page behind the dialog */
   --color-scheme: light;    /* tells the browser how to draw its own controls */
+  --glow-strength: 10%;     /* how strong the background glows are */
+  --glow-purple: #af52de;   /* bottom-right glow (top-left uses --accent) */
 
   /* Status pill colours: a soft background with a darker text of the same hue */
   --saved-bg: #f0f0f3;      --saved-text: #48484a;
@@ -98,6 +100,8 @@
   --focus-glow: rgba(41, 151, 255, 0.25);
   --backdrop: rgba(0, 0, 0, 0.6);
   --color-scheme: dark;
+  --glow-strength: 18%;
+  --glow-purple: #bf5af2;
 
   --saved-bg: #2c2c2e;      --saved-text: #d1d1d6;
   --applied-bg: #0b2a4a;    --applied-text: #6cb6ff;
@@ -124,6 +128,25 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 body { margin: 0; }
+
+/* ---------- Background glows ---------- */
+/* Two soft colour glows behind everything: blue top left, purple bottom
+   right. A fixed layer (rather than a fixed background) so they stay put
+   while scrolling on phones too. z-index -1 keeps them behind the content. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 0% 0%,
+      color-mix(in srgb, var(--accent) var(--glow-strength), transparent),
+      transparent 55%),
+    radial-gradient(circle at 100% 100%,
+      color-mix(in srgb, var(--glow-purple) var(--glow-strength), transparent),
+      transparent 55%);
+}
 
 /* Big, bold, slightly tight headings */
 h1 {
@@ -193,7 +216,7 @@ h1:focus { outline: none; }
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-3) var(--space-5); /* room above and below the buttons */
   background: var(--surface); /* solid fallback when blur isn't supported */
   border-bottom: 1px solid var(--hairline);
 }
@@ -348,6 +371,34 @@ input[aria-invalid='true'],
 select[aria-invalid='true'],
 textarea[aria-invalid='true'] { border-color: var(--danger); }
 
+/* ---------- Dropdown menus (browsers that allow styling them) ---------- */
+/* Chrome and Edge let us style the open menu. Other browsers skip this block
+   and keep their own menu; the closed dropdown looks the same either way. */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+
+  /* The open menu: a small floating card */
+  ::picker(select) {
+    padding: 6px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  option {
+    padding: 10px;
+    border-radius: var(--radius-sm);
+  }
+  /* Accent tint on hover, keyboard focus and the selected option */
+  option:hover,
+  option:focus-visible,
+  option:checked {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+}
+
 /* ---------- Pill badges (status and deadline) ---------- */
 /* Text plus colour, so colour is never the only signal. */
 .badge,
@@ -395,21 +446,42 @@ textarea[aria-invalid='true'] { border-color: var(--danger); }
 }
 
 /* ---------- Dashboard ---------- */
+/* 4 columns; Total spans 2, so the 7 tiles fill two complete rows. */
 .stats-grid {
   list-style: none;
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--space-4);
 }
+.stat-total { grid-column: span 2; }
+
+/* Each tile's own colour: its status colour, or the blue accent for Total. */
+.stat-total      { --status-color: var(--accent); }
+.stat-saved      { --status-color: var(--saved-text); }
+.stat-applied    { --status-color: var(--applied-text); }
+.stat-assessment { --status-color: var(--assessment-text); }
+.stat-interview  { --status-color: var(--interview-text); }
+.stat-offer      { --status-color: var(--offer-text); }
+.stat-rejected   { --status-color: var(--rejected-text); }
+
+/* Tinted tile: a soft wash of the tile's colour in the top corner fading to
+   the card colour, plus a thin border in the same colour. The plain
+   background line is the fallback for browsers without color-mix. */
 .stat-card a {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  height: 100%; /* tiles in the same row are equally tall */
   padding: var(--space-5);
   color: var(--text);
   text-decoration: none;
+  background: var(--surface);
+  background: linear-gradient(160deg,
+    color-mix(in srgb, var(--status-color) 25%, var(--surface)),
+    var(--surface) 75%);
+  border: 1px solid color-mix(in srgb, var(--status-color) 30%, transparent);
 }
 /* The big number */
 .stat-number {
@@ -418,28 +490,24 @@ textarea[aria-invalid='true'] { border-color: var(--danger); }
   letter-spacing: -0.03em;
   line-height: 1;
 }
+/* Label in the main text colour: the grey hint colour isn't readable
+   enough on the tinted background. */
 .stat-label {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--text-secondary);
+  color: var(--text);
   font-size: 0.875rem;
   font-weight: 500;
 }
-/* A small dot in the status colour next to each label */
+/* A small dot in the tile's colour next to each status label */
 .stat-card:not(.stat-total) .stat-label::before {
   content: '';
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--status-color);
 }
-.stat-saved .stat-label::before      { color: var(--saved-text); }
-.stat-applied .stat-label::before    { color: var(--applied-text); }
-.stat-assessment .stat-label::before { color: var(--assessment-text); }
-.stat-interview .stat-label::before  { color: var(--interview-text); }
-.stat-offer .stat-label::before      { color: var(--offer-text); }
-.stat-rejected .stat-label::before   { color: var(--rejected-text); }
 
 /* Upcoming deadlines */
 .deadline-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
@@ -638,10 +706,11 @@ textarea[aria-invalid='true'] { border-color: var(--danger); }
   h1 { font-size: 1.75rem; margin-bottom: var(--space-4); }
   h2 { margin-top: var(--space-6); }
   .container { padding: var(--space-5) var(--space-4) var(--space-7); }
-  .site-header { padding: var(--space-1) var(--space-4); }
+  .site-header { padding: var(--space-2) var(--space-4); }
   .site-nav { gap: var(--space-1) var(--space-4); }
   .page-header { margin-bottom: var(--space-5); }
 
+  /* 2 columns; Total still spans 2, so it fills the first row on its own. */
   .stats-grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
   .stat-card a { padding: var(--space-4); }
   .stat-number { font-size: 2.25rem; }
