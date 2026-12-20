@@ -20,7 +20,7 @@ A small MERN app that helps students track internship applications, their stage 
 
 ![Applications list with search, filter and sort](docs/screenshots/applications.png)
 
-![Add application form](docs/screenshots/form.png)
+![application form](docs/screenshots/form.png)
 
 ![The app on a phone-sized screen](docs/screenshots/mobile.png)
 
