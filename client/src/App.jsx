@@ -1,0 +1,38 @@
+import { NavLink, Route, Routes, Link } from 'react-router-dom';
+import DashboardPage from './pages/DashboardPage.jsx';
+import ApplicationsPage from './pages/ApplicationsPage.jsx';
+import NewApplicationPage from './pages/NewApplicationPage.jsx';
+import EditApplicationPage from './pages/EditApplicationPage.jsx';
+
+export default function App() {
+  return (
+    <>
+      <header className="site-header">
+        <Link to="/" className="brand">Internship Tracker</Link>
+        <nav className="site-nav" aria-label="Main">
+          <NavLink to="/" end>Dashboard</NavLink>
+          <NavLink to="/applications" end>Applications</NavLink>
+          <NavLink to="/applications/new" className="button button-primary">+ Add</NavLink>
+        </nav>
+      </header>
+
+      <main className="container">
+        <Routes>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/applications" element={<ApplicationsPage />} />
+          <Route path="/applications/new" element={<NewApplicationPage />} />
+          <Route path="/applications/:id/edit" element={<EditApplicationPage />} />
+          <Route
+            path="*"
+            element={
+              <section>
+                <h1>Page not found</h1>
+                <p><Link to="/">Back to the dashboard</Link></p>
+              </section>
+            }
+          />
+        </Routes>
+      </main>
+    </>
+  );
+}

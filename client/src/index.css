@@ -1,0 +1,80 @@
+/* ---------- Base ---------- */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1f2430;
+  --muted: #5d6575;
+  --border: #dde1e7;
+  --primary: #2f5bd3;
+  --primary-dark: #2248ad;
+  --danger: #c23b3b;
+  --danger-bg: #fdecec;
+  --warn-bg: #fff4dc;
+  --warn-text: #7a5300;
+  --radius: 8px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+h2 { font-size: 1.15rem; margin: 1.5rem 0 0.75rem; }
+a { color: var(--primary); }
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 700; text-decoration: none; color: var(--text); }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.site-nav a { text-decoration: none; color: var(--muted); }
+.site-nav a.active:not(.button) { color: var(--text); font-weight: 600; }
+
+/* ---------- Buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { border-color: #b9c0cc; }
+.button:disabled { opacity: 0.6; cursor: not-allowed; }
+.button-primary,
+.site-nav a.button-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.button-primary:hover { background: var(--primary-dark); }
+.button-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+/* ---------- Page header row ---------- */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.page-header h1 { margin: 0; }
