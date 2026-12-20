@@ -3,6 +3,7 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import ApplicationsPage from './pages/ApplicationsPage.jsx';
 import NewApplicationPage from './pages/NewApplicationPage.jsx';
 import EditApplicationPage from './pages/EditApplicationPage.jsx';
+import ThemeToggle from './components/ThemeToggle.jsx';
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
           <NavLink to="/applications/new" className="button button-primary" aria-label="Add application">
             + Add
           </NavLink>
+          <ThemeToggle />
         </nav>
       </header>
 

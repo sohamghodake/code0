@@ -14,11 +14,21 @@
   --text-secondary: #6e6e73; /* labels and hints (4.7:1 on the page grey) */
   --hairline: #e5e5ea;      /* thin dividers between things */
   --input-border: #86868b;  /* dark enough (3:1) to see where a field is */
-  --accent: #0071e3;        /* the one blue */
-  --accent-hover: #0062c4;  /* darker, so white text keeps its contrast */
-  --accent-pressed: #0058b0;
-  --danger: #d70015;
-  --danger-soft: #fdecec;
+  --accent: #0071e3;        /* the one blue: links, focus ring, blue text */
+  --accent-fill: #0071e3;   /* blue button backgrounds (white text on top) */
+  --accent-fill-hover: #0062c4;  /* darker, so white text keeps its contrast */
+  --accent-fill-pressed: #0058b0;
+  --on-accent: #ffffff;     /* text on blue or red buttons */
+  --danger: #d70015;        /* red text, e.g. field errors */
+  --danger-fill: #d70015;   /* red button background */
+  --danger-fill-hover: #b80012;
+  --danger-soft: #fdecec;   /* soft red background behind error messages */
+  --nav-bg: rgba(255, 255, 255, 0.72); /* see-through navigation bar */
+  --button-hover-border: #c7c7cc;
+  --notes-text: #424245;
+  --focus-glow: rgba(0, 113, 227, 0.15); /* soft halo around a focused field */
+  --backdrop: rgba(0, 0, 0, 0.3);        /* dims the page behind the dialog */
+  --color-scheme: light;    /* tells the browser how to draw its own controls */
 
   /* Status pill colours: a soft background with a darker text of the same hue */
   --saved-bg: #f0f0f3;      --saved-text: #48484a;
@@ -63,10 +73,49 @@
   --focus-ring: 3px solid var(--accent);
 }
 
+/* ---------- Dark theme (only colour variables change) ---------- */
+/* Turned on by data-theme="dark" on <html>, set by the script in index.html
+   and by the moon/sun button. Every rule below uses these variables. */
+[data-theme='dark'] {
+  --page: #000000;
+  --surface: #1d1d1f;
+  --text: #f5f5f7;
+  --text-secondary: #a1a1a6;
+  --hairline: #38383a;
+  --input-border: #7c7c80;
+  --accent: #2997ff;        /* brighter blue for links and focus on dark */
+  --accent-fill: #0071e3;   /* buttons keep the darker blue so white text stays readable */
+  --accent-fill-hover: #0062c4;
+  --accent-fill-pressed: #0058b0;
+  --on-accent: #ffffff;
+  --danger: #ff6961;        /* lighter red text, readable on dark */
+  --danger-fill: #d70015;   /* the Delete button keeps its red, white text stays readable */
+  --danger-fill-hover: #b80012;
+  --danger-soft: #3a1414;
+  --nav-bg: rgba(29, 29, 31, 0.72);
+  --button-hover-border: #48484a;
+  --notes-text: #d1d1d6;
+  --focus-glow: rgba(41, 151, 255, 0.25);
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --color-scheme: dark;
+
+  --saved-bg: #2c2c2e;      --saved-text: #d1d1d6;
+  --applied-bg: #0b2a4a;    --applied-text: #6cb6ff;
+  --assessment-bg: #2d1f47; --assessment-text: #c9a5ff;
+  --interview-bg: #3a2a08;  --interview-text: #ffcc66;
+  --offer-bg: #0f3320;      --offer-text: #6fdc8c;
+  --rejected-bg: #3a1414;   --rejected-text: #ff8a80;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.6), 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.6), 0 12px 28px rgba(0, 0, 0, 0.7);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.8);
+}
+
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
 
 html {
+  color-scheme: var(--color-scheme); /* dark date pickers, dropdowns and scrollbars in dark mode */
   font-family: var(--font);
   color: var(--text);
   background: var(--page);
@@ -151,7 +200,7 @@ h1:focus { outline: none; }
 /* Browsers that can blur get the see-through version. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .site-header {
-    background: rgba(255, 255, 255, 0.72);
+    background: var(--nav-bg);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
   }
@@ -203,24 +252,53 @@ h1:focus { outline: none; }
     background-color var(--fast) var(--ease),
     border-color var(--fast) var(--ease);
 }
-.button:hover { border-color: #c7c7cc; }
+.button:hover { border-color: var(--button-hover-border); }
 .button:active { transform: scale(0.97); }
 .button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
 /* Blue main action. (".site-nav a" rule would otherwise grey its text.) */
 .button-primary,
 .site-nav a.button-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--on-accent);
 }
 .button-primary:hover,
-.site-nav a.button-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
-.button-primary:active { background: var(--accent-pressed); }
+.site-nav a.button-primary:hover {
+  background: var(--accent-fill-hover);
+  border-color: var(--accent-fill-hover);
+  color: var(--on-accent);
+}
+.button-primary:active { background: var(--accent-fill-pressed); }
 
 /* Red, for delete only. */
-.button-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-.button-danger:hover { background: #b80012; border-color: #b80012; }
+.button-danger { background: var(--danger-fill); border-color: var(--danger-fill); color: var(--on-accent); }
+.button-danger:hover { background: var(--danger-fill-hover); border-color: var(--danger-fill-hover); }
+
+/* ---------- Light / dark toggle (round button at the end of the nav) ---------- */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+.theme-toggle:hover { border-color: var(--button-hover-border); }
+.theme-toggle:active { transform: scale(0.97); }
+/* Moon in light mode (click for dark), sun in dark mode (click for light). */
+.icon-sun { display: none; }
+[data-theme='dark'] .icon-sun { display: inline; }
+[data-theme='dark'] .icon-moon { display: none; }
 
 /* ---------- Page title row ---------- */
 .page-header {
@@ -262,7 +340,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+  box-shadow: 0 0 0 4px var(--focus-glow);
 }
 textarea { min-height: 140px; resize: vertical; }
 
@@ -408,7 +486,7 @@ textarea[aria-invalid='true'] { border-color: var(--danger); }
 .card-dates dt { font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); }
 .card-dates dd { margin: 0; }
 .deadline-cell { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.card-notes { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9375rem; color: #424245; }
+.card-notes { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9375rem; color: var(--notes-text); }
 .card-actions {
   display: flex;
   flex-wrap: wrap;
@@ -477,7 +555,7 @@ textarea[aria-invalid='true'] { border-color: var(--danger); }
   color: var(--text);
 }
 .dialog::backdrop {
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--backdrop);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
@@ -485,7 +563,7 @@ textarea[aria-invalid='true'] { border-color: var(--danger); }
 .dialog p { color: var(--text-secondary); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-5); }
 
-/* ---------- Animations (150–300ms only) ---------- */
+/* ---------- Animations (150–300ms, plus the 500ms theme reveal) ---------- */
 /* 1. Cards fade and slide up when they appear. "backwards" means the
       animation stops holding the card once it ends, so the hover lift works. */
 @keyframes fade-up {
@@ -518,6 +596,16 @@ textarea[aria-invalid='true'] { border-color: var(--danger); }
 .dialog[open] { animation: dialog-in var(--medium) var(--ease); }
 .dialog[open]::backdrop { animation: backdrop-in var(--medium) var(--ease); }
 
+/* 3. Theme switch: the new theme grows in a circle from the moon/sun button.
+      ThemeToggle sets --x and --y to the button's centre, then the browser's
+      View Transitions show the old page underneath and reveal the new one. */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: reveal 500ms ease-in-out; }
+@keyframes reveal {
+  from { clip-path: circle(0 at var(--x) var(--y)); }
+  to   { clip-path: circle(150vmax at var(--x) var(--y)); }
+}
+
 /* (Hover lift and button press are the transitions set on those elements above.) */
 
 /* ---------- Reduced motion: switch every animation off ---------- */
@@ -529,10 +617,17 @@ textarea[aria-invalid='true'] { border-color: var(--danger); }
     animation: none !important;
     transition: none !important;
   }
+  /* The "*" rule above doesn't reach the theme reveal, so switch it off here:
+     the theme then changes instantly. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
   .card:hover,
   .stat-card a:hover,
   .deadline-item:hover,
-  .button:active {
+  .button:active,
+  .theme-toggle:active {
     transform: none;
   }
   /* The spinner stays as a still ring; the "Loading…" text says what's happening. */
