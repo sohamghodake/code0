@@ -216,8 +216,32 @@ textarea { min-height: 120px; resize: vertical; }
 .dialog h2 { margin-top: 0; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
 
+/* ---------- Add / edit form ---------- */
+.form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.field-wide { grid-column: 1 / -1; }
+.field-label { font-weight: 600; font-size: 0.9rem; }
+.field-hint { margin: 0; text-align: right; }
+input[aria-invalid='true'], select[aria-invalid='true'], textarea[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.form-error {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
+
 /* ---------- Narrow screens ---------- */
 @media (max-width: 640px) {
   .filters { grid-template-columns: 1fr; }
   .card-list { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { deleteApplication, listApplications } from '../api/applications.js';
 import { STATUSES } from '../api/statuses.js';
 import ApplicationCard from '../components/ApplicationCard.jsx';
