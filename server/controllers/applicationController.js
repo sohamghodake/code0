@@ -64,8 +64,8 @@ async function listApplications(req, res) {
     throw new HttpError(400, 'Unknown sort', { sort: 'Sort must be "deadline" or "-deadline"' });
   }
 
-  // Newest first by default.
-  const apps = await Application.find(filter).sort({ createdAt: -1 });
+  // Newest first by default. _id breaks ties between items created in the same millisecond.
+  const apps = await Application.find(filter).sort({ createdAt: -1, _id: -1 });
 
   if (sort === 'deadline') sortByDeadline(apps, 1);
   if (sort === '-deadline') sortByDeadline(apps, -1);
